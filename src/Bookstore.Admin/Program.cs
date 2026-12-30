@@ -16,6 +16,7 @@ while (true)
     Console.WriteLine("\nBookstore inventory");
     Console.WriteLine("1. View inventory");
     Console.WriteLine("2. Add books to a store");
+    Console.WriteLine("3. Remove books from a store");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -27,10 +28,13 @@ while (true)
         case "2":
             await AddStockAsync(db);
             break;
+        case "3":
+            await RemoveStockAsync(db);
+            break;
         case "0":
             return;
         default:
-            Console.WriteLine("Choose 1, 2, or 0.");
+            Console.WriteLine("Choose 1, 2, 3, or 0.");
             break;
     }
 }
@@ -94,6 +98,51 @@ static async Task AddStockAsync(BookstoreContext db)
 
     await db.SaveChangesAsync();
     Console.WriteLine($"Added {quantity} copies of '{book.Title}' to {store.Name}.");
+}
+
+static async Task RemoveStockAsync(BookstoreContext db)
+{
+    var store = await ChooseStoreAsync(db);
+    if (store is null)
+        return;
+
+    var inventory = await db.Inventory
+        .Where(item => item.StoreId == store.Id && item.Quantity > 0)
+        .Include(item => item.Book)
+        .OrderBy(item => item.Book.Title)
+        .ToListAsync();
+
+    if (inventory.Count == 0)
+    {
+        Console.WriteLine($"{store.Name} has no books in stock to remove.");
+        return;
+    }
+
+    Console.WriteLine($"Books in stock at {store.Name}:");
+    for (var index = 0; index < inventory.Count; index++)
+    {
+        var item = inventory[index];
+        Console.WriteLine($"{index + 1}. {item.Book.Title} ({item.Isbn13}) — {item.Quantity} in stock");
+    }
+
+    var selectedIndex = ReadSelection(inventory.Count, "Choose a book: ");
+    if (selectedIndex is null)
+        return;
+
+    var selectedItem = inventory[selectedIndex.Value];
+    var quantity = ReadPositiveQuantity($"How many copies should be removed? (max {selectedItem.Quantity}) ");
+    if (quantity is null)
+        return;
+
+    if (quantity.Value > selectedItem.Quantity)
+    {
+        Console.WriteLine("There are not that many copies in stock. No changes were made.");
+        return;
+    }
+
+    selectedItem.Quantity -= quantity.Value;
+    await db.SaveChangesAsync();
+    Console.WriteLine($"Removed {quantity} copies of '{selectedItem.Book.Title}' from {store.Name}. {selectedItem.Quantity} remain.");
 }
 
 static async Task<Store?> ChooseStoreAsync(BookstoreContext db)
