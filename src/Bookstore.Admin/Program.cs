@@ -10,25 +10,48 @@ var options = new DbContextOptionsBuilder<BookstoreContext>()
 
 await using var db = new BookstoreContext(options);
 
-var stores = await db.Stores
-    .AsNoTracking()
-    .Include(store => store.Inventory)
-    .ThenInclude(item => item.Book)
-    .OrderBy(store => store.Name)
-    .ToListAsync();
-
-foreach (var store in stores)
+while (true)
 {
-    Console.WriteLine($"\n{store.Name} — {store.City}");
+    Console.WriteLine("\nBookstore inventory");
+    Console.WriteLine("1. View inventory");
+    Console.WriteLine("0. Exit");
+    Console.Write("Choose an option: ");
 
-    if (store.Inventory.Count == 0)
+    switch (Console.ReadLine())
     {
-        Console.WriteLine("  No inventory records.");
-        continue;
+        case "1":
+            await ListInventoryAsync(db);
+            break;
+        case "0":
+            return;
+        default:
+            Console.WriteLine("Choose 1 or 0.");
+            break;
     }
+}
 
-    foreach (var item in store.Inventory.OrderBy(item => item.Book.Title))
+static async Task ListInventoryAsync(BookstoreContext db)
+{
+    var stores = await db.Stores
+        .AsNoTracking()
+        .Include(store => store.Inventory)
+        .ThenInclude(item => item.Book)
+        .OrderBy(store => store.Name)
+        .ToListAsync();
+
+    foreach (var store in stores)
     {
-        Console.WriteLine($"  {item.Book.Title} ({item.Isbn13}): {item.Quantity} in stock");
+        Console.WriteLine($"\n{store.Name} — {store.City}");
+
+        if (store.Inventory.Count == 0)
+        {
+            Console.WriteLine("  No inventory records.");
+            continue;
+        }
+
+        foreach (var item in store.Inventory.OrderBy(item => item.Book.Title))
+        {
+            Console.WriteLine($"  {item.Book.Title} ({item.Isbn13}): {item.Quantity} in stock");
+        }
     }
 }
