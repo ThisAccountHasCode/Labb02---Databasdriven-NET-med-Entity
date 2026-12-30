@@ -140,7 +140,8 @@ static async Task RemoveStockAsync(BookstoreContext db)
         return;
     }
 
-    if (quantity.Value == selectedItem.Quantity)
+    var removesAllStock = quantity.Value == selectedItem.Quantity;
+    if (removesAllStock)
     {
         db.Inventory.Remove(selectedItem);
     }
@@ -150,7 +151,14 @@ static async Task RemoveStockAsync(BookstoreContext db)
     }
 
     await db.SaveChangesAsync();
-    Console.WriteLine($"Removed {quantity} copies of '{selectedItem.Book.Title}' from {store.Name}.");
+    if (removesAllStock)
+    {
+        Console.WriteLine($"Removed all copies of '{selectedItem.Book.Title}' from {store.Name}; its inventory record was deleted.");
+    }
+    else
+    {
+        Console.WriteLine($"Removed {quantity} copies of '{selectedItem.Book.Title}' from {store.Name}. {selectedItem.Quantity} remain.");
+    }
 }
 
 static async Task<Store?> ChooseStoreAsync(BookstoreContext db)
