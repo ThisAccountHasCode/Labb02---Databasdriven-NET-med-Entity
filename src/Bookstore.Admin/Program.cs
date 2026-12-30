@@ -1,4 +1,5 @@
 using Bookstore.Admin.Data;
+using Bookstore.Admin.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
 const string connectionString =
@@ -14,6 +15,7 @@ while (true)
 {
     Console.WriteLine("\nBookstore inventory");
     Console.WriteLine("1. View inventory");
+    Console.WriteLine("2. Add books to a store");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -22,10 +24,13 @@ while (true)
         case "1":
             await ListInventoryAsync(db);
             break;
+        case "2":
+            await AddStockAsync(db);
+            break;
         case "0":
             return;
         default:
-            Console.WriteLine("Choose 1 or 0.");
+            Console.WriteLine("Choose 1, 2, or 0.");
             break;
     }
 }
@@ -53,5 +58,106 @@ static async Task ListInventoryAsync(BookstoreContext db)
         {
             Console.WriteLine($"  {item.Book.Title} ({item.Isbn13}): {item.Quantity} in stock");
         }
+    }
+}
+
+static async Task AddStockAsync(BookstoreContext db)
+{
+    var store = await ChooseStoreAsync(db);
+    if (store is null)
+        return;
+
+    var book = await ChooseBookAsync(db);
+    if (book is null)
+        return;
+
+    var quantity = ReadPositiveQuantity("How many copies should be added? ");
+    if (quantity is null)
+        return;
+
+    var item = await db.Inventory.SingleOrDefaultAsync(item =>
+        item.StoreId == store.Id && item.Isbn13 == book.Isbn13);
+
+    if (item is null)
+    {
+        db.Inventory.Add(new InventoryItem
+        {
+            StoreId = store.Id,
+            Isbn13 = book.Isbn13,
+            Quantity = quantity.Value
+        });
+    }
+    else
+    {
+        item.Quantity += quantity.Value;
+    }
+
+    await db.SaveChangesAsync();
+    Console.WriteLine($"Added {quantity} copies of '{book.Title}' to {store.Name}.");
+}
+
+static async Task<Store?> ChooseStoreAsync(BookstoreContext db)
+{
+    var stores = await db.Stores.AsNoTracking().OrderBy(store => store.Name).ToListAsync();
+    if (stores.Count == 0)
+    {
+        Console.WriteLine("No stores are available.");
+        return null;
+    }
+
+    Console.WriteLine("Stores:");
+    for (var index = 0; index < stores.Count; index++)
+        Console.WriteLine($"{index + 1}. {stores[index].Name} — {stores[index].City}");
+
+    var selectedIndex = ReadSelection(stores.Count, "Choose a store: ");
+    return selectedIndex is null ? null : stores[selectedIndex.Value];
+}
+
+static async Task<Book?> ChooseBookAsync(BookstoreContext db)
+{
+    var books = await db.Books.AsNoTracking().OrderBy(book => book.Title).ToListAsync();
+    if (books.Count == 0)
+    {
+        Console.WriteLine("No books are available in the catalog.");
+        return null;
+    }
+
+    Console.WriteLine("Catalog:");
+    for (var index = 0; index < books.Count; index++)
+        Console.WriteLine($"{index + 1}. {books[index].Title} ({books[index].Isbn13})");
+
+    var selectedIndex = ReadSelection(books.Count, "Choose a book: ");
+    return selectedIndex is null ? null : books[selectedIndex.Value];
+}
+
+static int? ReadSelection(int count, string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        var input = Console.ReadLine();
+        if (input is null)
+            return null;
+
+        if (int.TryParse(input, out var selection) && selection >= 1 && selection <= count)
+            return selection - 1;
+
+        Console.WriteLine($"Enter a number from 1 to {count}.");
+    }
+}
+
+static int? ReadPositiveQuantity(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        var input = Console.ReadLine();
+        if (input is null)
+            return null;
+
+        if (int.TryParse(input, out var quantity) && quantity > 0)
+            return quantity;
+
+        Console.WriteLine("Enter a whole number greater than zero.");
     }
 }
