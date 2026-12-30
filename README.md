@@ -29,8 +29,8 @@ These scripts are for a new database and should not be run again against an alre
 From the repository folder:
 
 ```powershell
-dotnet restore src/Bookstore.Admin/Bookstore.Admin.csproj
-dotnet run --project src/Bookstore.Admin/Bookstore.Admin.csproj
+dotnet restore src/bookstore-admin/Bookstore.Admin.csproj
+dotnet run --project src/bookstore-admin/Bookstore.Admin.csproj
 ```
 
 Use the console menu to view inventory, add copies, or remove copies.
