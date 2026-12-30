@@ -17,4 +17,4 @@ For a new database, run the scripts in this order:
 
 Some scripts depend on the data created by earlier scripts and are not intended to be rerun against the same database. Review each script before execution if the target database already contains data.
 
-The `backup/` directory contains the original `.bak` files. Restore one in SQL Server Management Studio when you want to start from a populated database instead of running the scripts. The files are excluded from Git.
+The original `.bak` files are local-only and excluded from Git, so they are not available in a fresh clone. Use the SQL scripts above for a reproducible setup. If you have a local backup, you can restore it in SQL Server Management Studio instead.

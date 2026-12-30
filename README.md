@@ -14,6 +14,12 @@ A small C# console app for the Labb 2 bookstore assignment. It uses Entity Frame
 - SQL Server LocalDB
 - SQL Server Management Studio (SSMS), or another SQL tool, to set up the database
 
+After cloning the parent `CSharp-ITHS` repository, enter this project folder before running the commands below:
+
+```powershell
+cd "Labb02 - Databasdriven NET med Entity"
+```
+
 ## Set up the database
 
 The app connects to a LocalDB database named `Bookstore`. In SSMS, connect to `(localdb)\MSSQLLocalDB` and run the SQL scripts in this order:
@@ -26,11 +32,11 @@ These scripts are for a new database and should not be run again against an alre
 
 ## Run the app
 
-From the repository folder:
+From this project folder:
 
 ```powershell
 dotnet restore src/bookstore-admin/Bookstore.Admin.csproj
 dotnet run --project src/bookstore-admin/Bookstore.Admin.csproj
 ```
 
-Use the console menu to view inventory, add copies, or remove copies.
+Use the console menu to view inventory, add copies, or remove copies. To try the CRUD flow, remove all copies of a book from a store, add that book back, remove some copies, and view the updated inventory.
