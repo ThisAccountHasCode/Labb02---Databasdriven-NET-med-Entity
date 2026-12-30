@@ -1,11 +1,9 @@
 # Local database connection
 
-The Labb 1 backup was restored to the `Bookstore_Labb1` database in SQL Server LocalDB.
+The app connects to the `Bookstore` database on SQL Server LocalDB. Create and populate it with the SQL scripts in `sql/`; see [DATABASE_ASSETS.md](DATABASE_ASSETS.md) for the order.
 
-Use this connection string from the project:
+The app uses this connection string:
 
 ```text
-Server=(localdb)\MSSQLLocalDB;Database=Bookstore_Labb1;Trusted_Connection=True;TrustServerCertificate=True
+Server=(localdb)\MSSQLLocalDB;Database=Bookstore;Trusted_Connection=True;TrustServerCertificate=True
 ```
-
-The original `Bookstore` database entry points to a missing data file. Use `Bookstore_Labb1` for the restored database.

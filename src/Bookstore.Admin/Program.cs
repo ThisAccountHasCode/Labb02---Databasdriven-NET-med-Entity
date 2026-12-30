@@ -3,7 +3,7 @@ using Bookstore.Admin.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
 const string connectionString =
-    "Server=(localdb)\\MSSQLLocalDB;Database=Bookstore_Labb1;Trusted_Connection=True;TrustServerCertificate=True";
+    "Server=(localdb)\\MSSQLLocalDB;Database=Bookstore;Trusted_Connection=True;TrustServerCertificate=True";
 
 var options = new DbContextOptionsBuilder<BookstoreContext>()
     .UseSqlServer(connectionString)
