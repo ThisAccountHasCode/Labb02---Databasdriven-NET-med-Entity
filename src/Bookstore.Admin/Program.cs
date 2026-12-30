@@ -140,9 +140,17 @@ static async Task RemoveStockAsync(BookstoreContext db)
         return;
     }
 
-    selectedItem.Quantity -= quantity.Value;
+    if (quantity.Value == selectedItem.Quantity)
+    {
+        db.Inventory.Remove(selectedItem);
+    }
+    else
+    {
+        selectedItem.Quantity -= quantity.Value;
+    }
+
     await db.SaveChangesAsync();
-    Console.WriteLine($"Removed {quantity} copies of '{selectedItem.Book.Title}' from {store.Name}. {selectedItem.Quantity} remain.");
+    Console.WriteLine($"Removed {quantity} copies of '{selectedItem.Book.Title}' from {store.Name}.");
 }
 
 static async Task<Store?> ChooseStoreAsync(BookstoreContext db)
