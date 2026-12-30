@@ -1,0 +1,34 @@
+# Build output
+**/bin/
+**/obj/
+.vs/
+
+# SQL Server data and backups
+*.bak
+*.trn
+*.dif
+*.mdf
+*.ndf
+*.ldf
+*.bacpac
+
+# Local configuration and secrets
+.env
+.env.*
+*.env
+*.secrets.json
+secrets.json
+appsettings.Local.json
+appsettings.Development.json
+*.local
+*.local.*
+.vscode/settings.json
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+Thumbs.db
+.DS_Store
