@@ -7,6 +7,7 @@ public sealed class BookstoreContext(DbContextOptions<BookstoreContext> options)
 {
     public DbSet<Store> Stores => Set<Store>();
     public DbSet<Book> Books => Set<Book>();
+    public DbSet<InventoryItem> Inventory => Set<InventoryItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -30,6 +31,17 @@ public sealed class BookstoreContext(DbContextOptions<BookstoreContext> options)
             entity.Property(book => book.Language).HasColumnName("Språk").HasMaxLength(50).IsRequired();
             entity.Property(book => book.Price).HasColumnName("Pris").HasPrecision(10, 2);
             entity.Property(book => book.PublicationDate).HasColumnName("Utgivningsdatum").HasColumnType("date");
+        });
+
+        modelBuilder.Entity<InventoryItem>(entity =>
+        {
+            entity.ToTable("LagerSaldo");
+            entity.HasKey(item => new { item.StoreId, item.Isbn13 });
+            entity.Property(item => item.StoreId).HasColumnName("ButikID");
+            entity.Property(item => item.Isbn13).HasColumnName("ISBN").HasColumnType("char(13)").IsUnicode(false).HasMaxLength(13);
+            entity.Property(item => item.Quantity).HasColumnName("Antal");
+            entity.HasOne(item => item.Store).WithMany(store => store.Inventory).HasForeignKey(item => item.StoreId);
+            entity.HasOne(item => item.Book).WithMany(book => book.Inventory).HasForeignKey(item => item.Isbn13);
         });
     }
 }
