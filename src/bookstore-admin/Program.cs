@@ -19,6 +19,7 @@ while (true)
     Console.WriteLine("3. Remove books from a store");
     Console.WriteLine("4. View inventory for one store");
     Console.WriteLine("5. View one book across all stores");
+    Console.WriteLine("6. View low-stock books for a store");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -33,6 +34,9 @@ while (true)
         case "5":
             await ListBookAcrossStoresAsync(db);
             break;
+        case "6":
+            await ListLowStockBooksAsync(db);
+            break;
         case "2":
             await AddStockAsync(db);
             break;
@@ -42,7 +46,7 @@ while (true)
         case "0":
             return;
         default:
-            Console.WriteLine("Choose 1, 2, 3, 4, 5, or 0.");
+            Console.WriteLine("Choose 1, 2, 3, 4, 5, 6, or 0.");
             break;
     }
 }
@@ -59,6 +63,7 @@ static async Task ListInventoryAsync(BookstoreContext db)
     foreach (var store in stores)
     {
         Console.WriteLine($"\n{store.Name} — {store.City}");
+        PrintInventorySummary(store.Inventory);
 
         if (store.Inventory.Count == 0)
         {
@@ -87,6 +92,7 @@ static async Task ListStoreInventoryAsync(BookstoreContext db)
         .ToListAsync();
 
     Console.WriteLine($"\n{store.Name} — {store.City}");
+    PrintInventorySummary(inventory);
     if (inventory.Count == 0)
     {
         Console.WriteLine("  No inventory records.");
@@ -95,6 +101,13 @@ static async Task ListStoreInventoryAsync(BookstoreContext db)
 
     foreach (var item in inventory)
         Console.WriteLine($"  {item.Book.Title} ({item.Isbn13}): {item.Quantity} in stock");
+}
+
+static void PrintInventorySummary(IEnumerable<InventoryItem> inventory)
+{
+    var titleCount = inventory.Count(item => item.Quantity > 0);
+    var copyCount = inventory.Sum(item => item.Quantity);
+    Console.WriteLine($"  {titleCount} titles in stock; {copyCount} copies total.");
 }
 
 static async Task ListBookAcrossStoresAsync(BookstoreContext db)
@@ -118,6 +131,44 @@ static async Task ListBookAcrossStoresAsync(BookstoreContext db)
     {
         var quantity = stockByStore.GetValueOrDefault(store.Id);
         Console.WriteLine($"  {store.Name} — {quantity} in stock");
+    }
+}
+
+static async Task ListLowStockBooksAsync(BookstoreContext db)
+{
+    var store = await ChooseStoreAsync(db);
+    if (store is null)
+        return;
+
+    var threshold = ReadNonNegativeQuantity("Show books with stock at or below how many copies? ");
+    if (threshold is null)
+        return;
+
+    var books = await db.Books
+        .AsNoTracking()
+        .OrderBy(book => book.Title)
+        .ToListAsync();
+
+    var stockByBook = await db.Inventory
+        .AsNoTracking()
+        .Where(item => item.StoreId == store.Id)
+        .ToDictionaryAsync(item => item.Isbn13, item => item.Quantity);
+
+    var lowStockBooks = books
+        .Where(book => stockByBook.GetValueOrDefault(book.Isbn13) <= threshold.Value)
+        .ToList();
+
+    if (lowStockBooks.Count == 0)
+    {
+        Console.WriteLine($"No books at {store.Name} have {threshold} or fewer copies.");
+        return;
+    }
+
+    Console.WriteLine($"\nBooks at or below {threshold} copies at {store.Name}:");
+    foreach (var book in lowStockBooks)
+    {
+        var quantity = stockByBook.GetValueOrDefault(book.Isbn13);
+        Console.WriteLine($"  {book.Title} ({book.Isbn13}): {quantity} in stock");
     }
 }
 
@@ -310,6 +361,22 @@ static int? ReadPositiveQuantity(string prompt)
             return quantity;
 
         Console.WriteLine("Enter a whole number greater than zero.");
+    }
+}
+
+static int? ReadNonNegativeQuantity(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        var input = Console.ReadLine();
+        if (input is null)
+            return null;
+
+        if (int.TryParse(input, out var quantity) && quantity >= 0)
+            return quantity;
+
+        Console.WriteLine("Enter zero or a whole number greater than zero.");
     }
 }
 
