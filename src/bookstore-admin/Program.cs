@@ -17,6 +17,7 @@ while (true)
     Console.WriteLine("1. View inventory");
     Console.WriteLine("2. Add books to a store");
     Console.WriteLine("3. Remove books from a store");
+    Console.WriteLine("4. View inventory for one store");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -24,6 +25,9 @@ while (true)
     {
         case "1":
             await ListInventoryAsync(db);
+            break;
+        case "4":
+            await ListStoreInventoryAsync(db);
             break;
         case "2":
             await AddStockAsync(db);
@@ -34,7 +38,7 @@ while (true)
         case "0":
             return;
         default:
-            Console.WriteLine("Choose 1, 2, 3, or 0.");
+            Console.WriteLine("Choose 1, 2, 3, 4, or 0.");
             break;
     }
 }
@@ -63,6 +67,30 @@ static async Task ListInventoryAsync(BookstoreContext db)
             Console.WriteLine($"  {item.Book.Title} ({item.Isbn13}): {item.Quantity} in stock");
         }
     }
+}
+
+static async Task ListStoreInventoryAsync(BookstoreContext db)
+{
+    var store = await ChooseStoreAsync(db);
+    if (store is null)
+        return;
+
+    var inventory = await db.Inventory
+        .AsNoTracking()
+        .Where(item => item.StoreId == store.Id)
+        .Include(item => item.Book)
+        .OrderBy(item => item.Book.Title)
+        .ToListAsync();
+
+    Console.WriteLine($"\n{store.Name} — {store.City}");
+    if (inventory.Count == 0)
+    {
+        Console.WriteLine("  No inventory records.");
+        return;
+    }
+
+    foreach (var item in inventory)
+        Console.WriteLine($"  {item.Book.Title} ({item.Isbn13}): {item.Quantity} in stock");
 }
 
 static async Task AddStockAsync(BookstoreContext db)
