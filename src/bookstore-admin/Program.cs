@@ -225,14 +225,26 @@ static async Task RemoveStockAsync(BookstoreContext db)
 
 static async Task<Store?> ChooseStoreAsync(BookstoreContext db)
 {
-    var stores = await db.Stores.AsNoTracking().OrderBy(store => store.Name).ToListAsync();
+    Console.Write("Search store name or city (leave blank to show all): ");
+    var searchTerm = Console.ReadLine()?.Trim();
+
+    var query = db.Stores.AsNoTracking();
+    if (!string.IsNullOrWhiteSpace(searchTerm))
+    {
+        query = query.Where(store =>
+            store.Name.Contains(searchTerm) || store.City.Contains(searchTerm));
+    }
+
+    var stores = await query.OrderBy(store => store.Name).ToListAsync();
     if (stores.Count == 0)
     {
-        Console.WriteLine("No stores are available.");
+        Console.WriteLine(string.IsNullOrWhiteSpace(searchTerm)
+            ? "No stores are available."
+            : "No stores match that name or city.");
         return null;
     }
 
-    Console.WriteLine("Stores:");
+    Console.WriteLine(string.IsNullOrWhiteSpace(searchTerm) ? "Stores:" : "Matching stores:");
     for (var index = 0; index < stores.Count; index++)
         Console.WriteLine($"{index + 1}. {stores[index].Name} — {stores[index].City}");
 
