@@ -165,6 +165,8 @@ static async Task ListLowStockBooksAsync(BookstoreContext db)
 
     var lowStockBooks = books
         .Where(book => stockByBook.GetValueOrDefault(book.Isbn13) <= threshold.Value)
+        .OrderBy(book => stockByBook.GetValueOrDefault(book.Isbn13))
+        .ThenBy(book => book.Title)
         .ToList();
 
     if (lowStockBooks.Count == 0)
