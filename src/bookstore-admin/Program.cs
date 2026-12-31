@@ -141,6 +141,12 @@ static async Task RemoveStockAsync(BookstoreContext db)
     }
 
     var removesAllStock = quantity.Value == selectedItem.Quantity;
+    if (removesAllStock && !Confirm($"Remove all copies of '{selectedItem.Book.Title}' from {store.Name} and delete its inventory record? (y/n): "))
+    {
+        Console.WriteLine("No changes were made.");
+        return;
+    }
+
     if (removesAllStock)
     {
         db.Inventory.Remove(selectedItem);
@@ -224,5 +230,24 @@ static int? ReadPositiveQuantity(string prompt)
             return quantity;
 
         Console.WriteLine("Enter a whole number greater than zero.");
+    }
+}
+
+static bool Confirm(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        var input = Console.ReadLine();
+        if (input is null)
+            return false;
+
+        if (string.Equals(input.Trim(), "y", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (string.Equals(input.Trim(), "n", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        Console.WriteLine("Enter y or n.");
     }
 }
