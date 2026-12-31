@@ -73,7 +73,7 @@ static async Task ListInventoryAsync(BookstoreContext db)
 
         foreach (var item in store.Inventory.OrderBy(item => item.Book.Title))
         {
-            Console.WriteLine($"  {item.Book.Title} ({item.Isbn13}): {item.Quantity} in stock");
+            Console.WriteLine($"  {FormatBookStock(item.Book, item.Quantity)}");
         }
     }
 }
@@ -100,14 +100,22 @@ static async Task ListStoreInventoryAsync(BookstoreContext db)
     }
 
     foreach (var item in inventory)
-        Console.WriteLine($"  {item.Book.Title} ({item.Isbn13}): {item.Quantity} in stock");
+        Console.WriteLine($"  {FormatBookStock(item.Book, item.Quantity)}");
+}
+
+static string FormatBookStock(Book book, int quantity)
+{
+    var value = book.Price * quantity;
+    return $"{book.Title} ({book.Isbn13}): {quantity} in stock; value {value:N2}";
 }
 
 static void PrintInventorySummary(IEnumerable<InventoryItem> inventory)
 {
     var titleCount = inventory.Count(item => item.Quantity > 0);
     var copyCount = inventory.Sum(item => item.Quantity);
+    var inventoryValue = inventory.Sum(item => item.Quantity * item.Book.Price);
     Console.WriteLine($"  {titleCount} titles in stock; {copyCount} copies total.");
+    Console.WriteLine($"  Total stock value: {inventoryValue:N2}");
 }
 
 static async Task ListBookAcrossStoresAsync(BookstoreContext db)
@@ -130,7 +138,8 @@ static async Task ListBookAcrossStoresAsync(BookstoreContext db)
     foreach (var store in stores)
     {
         var quantity = stockByStore.GetValueOrDefault(store.Id);
-        Console.WriteLine($"  {store.Name} — {quantity} in stock");
+        var value = quantity * book.Price;
+        Console.WriteLine($"  {store.Name} — {quantity} in stock; value {value:N2}");
     }
 }
 
@@ -168,7 +177,7 @@ static async Task ListLowStockBooksAsync(BookstoreContext db)
     foreach (var book in lowStockBooks)
     {
         var quantity = stockByBook.GetValueOrDefault(book.Isbn13);
-        Console.WriteLine($"  {book.Title} ({book.Isbn13}): {quantity} in stock");
+        Console.WriteLine($"  {FormatBookStock(book, quantity)}");
     }
 }
 
