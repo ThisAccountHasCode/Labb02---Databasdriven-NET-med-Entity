@@ -188,6 +188,7 @@ static async Task AddStockAsync(BookstoreContext db)
 
     var item = await db.Inventory.SingleOrDefaultAsync(item =>
         item.StoreId == store.Id && item.Isbn13 == book.Isbn13);
+    var newQuantity = quantity.Value;
 
     if (item is null)
     {
@@ -201,10 +202,11 @@ static async Task AddStockAsync(BookstoreContext db)
     else
     {
         item.Quantity += quantity.Value;
+        newQuantity = item.Quantity;
     }
 
     await db.SaveChangesAsync();
-    Console.WriteLine($"Added {quantity} copies of '{book.Title}' to {store.Name}.");
+    Console.WriteLine($"Added {quantity} copies of '{book.Title}' to {store.Name}. {newQuantity} total in stock.");
 }
 
 static async Task RemoveStockAsync(BookstoreContext db)
