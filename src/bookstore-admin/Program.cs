@@ -140,7 +140,7 @@ static async Task ListLowStockBooksAsync(BookstoreContext db)
     if (store is null)
         return;
 
-    var threshold = ReadNonNegativeQuantity("Show books with stock at or below how many copies? ");
+    var threshold = ReadNonNegativeQuantity("Show books with stock at or below how many copies? (blank to cancel): ");
     if (threshold is null)
         return;
 
@@ -182,7 +182,7 @@ static async Task AddStockAsync(BookstoreContext db)
     if (book is null)
         return;
 
-    var quantity = ReadPositiveQuantity("How many copies should be added? ");
+    var quantity = ReadPositiveQuantity("How many copies should be added? (0 to cancel): ");
     if (quantity is null)
         return;
 
@@ -232,12 +232,12 @@ static async Task RemoveStockAsync(BookstoreContext db)
         Console.WriteLine($"{index + 1}. {item.Book.Title} ({item.Isbn13}) — {item.Quantity} in stock");
     }
 
-    var selectedIndex = ReadSelection(inventory.Count, "Choose a book: ");
+    var selectedIndex = ReadSelection(inventory.Count, "Choose a book (0 to cancel): ");
     if (selectedIndex is null)
         return;
 
     var selectedItem = inventory[selectedIndex.Value];
-    var quantity = ReadPositiveQuantity($"How many copies should be removed? (max {selectedItem.Quantity}) ");
+    var quantity = ReadPositiveQuantity($"How many copies should be removed? (max {selectedItem.Quantity}, 0 to cancel): ");
     if (quantity is null)
         return;
 
@@ -299,7 +299,7 @@ static async Task<Store?> ChooseStoreAsync(BookstoreContext db)
     for (var index = 0; index < stores.Count; index++)
         Console.WriteLine($"{index + 1}. {stores[index].Name} — {stores[index].City}");
 
-    var selectedIndex = ReadSelection(stores.Count, "Choose a store: ");
+    var selectedIndex = ReadSelection(stores.Count, "Choose a store (0 to cancel): ");
     return selectedIndex is null ? null : stores[selectedIndex.Value];
 }
 
@@ -328,7 +328,7 @@ static async Task<Book?> ChooseBookAsync(BookstoreContext db)
     for (var index = 0; index < books.Count; index++)
         Console.WriteLine($"{index + 1}. {books[index].Title} ({books[index].Isbn13})");
 
-    var selectedIndex = ReadSelection(books.Count, "Choose a book: ");
+    var selectedIndex = ReadSelection(books.Count, "Choose a book (0 to cancel): ");
     return selectedIndex is null ? null : books[selectedIndex.Value];
 }
 
@@ -341,10 +341,16 @@ static int? ReadSelection(int count, string prompt)
         if (input is null)
             return null;
 
-        if (int.TryParse(input, out var selection) && selection >= 1 && selection <= count)
-            return selection - 1;
+        if (int.TryParse(input, out var selection))
+        {
+            if (selection == 0)
+                return null;
 
-        Console.WriteLine($"Enter a number from 1 to {count}.");
+            if (selection >= 1 && selection <= count)
+                return selection - 1;
+        }
+
+        Console.WriteLine($"Enter a number from 1 to {count}, or 0 to cancel.");
     }
 }
 
@@ -357,10 +363,16 @@ static int? ReadPositiveQuantity(string prompt)
         if (input is null)
             return null;
 
-        if (int.TryParse(input, out var quantity) && quantity > 0)
-            return quantity;
+        if (int.TryParse(input, out var quantity))
+        {
+            if (quantity == 0)
+                return null;
 
-        Console.WriteLine("Enter a whole number greater than zero.");
+            if (quantity > 0)
+                return quantity;
+        }
+
+        Console.WriteLine("Enter a whole number greater than zero, or 0 to cancel.");
     }
 }
 
@@ -370,7 +382,7 @@ static int? ReadNonNegativeQuantity(string prompt)
     {
         Console.Write(prompt);
         var input = Console.ReadLine();
-        if (input is null)
+        if (string.IsNullOrWhiteSpace(input))
             return null;
 
         if (int.TryParse(input, out var quantity) && quantity >= 0)
