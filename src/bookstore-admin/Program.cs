@@ -273,7 +273,17 @@ static async Task RemoveStockAsync(BookstoreContext db)
     }
 
     var removesAllStock = quantity.Value == selectedItem.Quantity;
-    if (removesAllStock && !Confirm($"Remove all copies of '{selectedItem.Book.Title}' from {store.Name} and delete its inventory record? (y/n): "))
+    var remainingQuantity = selectedItem.Quantity - quantity.Value;
+    Console.WriteLine("\nRemoval summary:");
+    Console.WriteLine($"  Store: {store.Name}");
+    Console.WriteLine($"  Book: {selectedItem.Book.Title} ({selectedItem.Isbn13})");
+    Console.WriteLine($"  Current stock: {selectedItem.Quantity}");
+    Console.WriteLine($"  Copies to remove: {quantity.Value}");
+    Console.WriteLine($"  Remaining stock: {remainingQuantity}");
+    if (removesAllStock)
+        Console.WriteLine("  The inventory record will be deleted.");
+
+    if (!Confirm("Proceed with this removal? (y/n): "))
     {
         Console.WriteLine("No changes were made.");
         return;
