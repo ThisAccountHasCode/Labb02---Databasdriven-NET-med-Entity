@@ -242,14 +242,26 @@ static async Task<Store?> ChooseStoreAsync(BookstoreContext db)
 
 static async Task<Book?> ChooseBookAsync(BookstoreContext db)
 {
-    var books = await db.Books.AsNoTracking().OrderBy(book => book.Title).ToListAsync();
+    Console.Write("Search title or ISBN (leave blank to show all): ");
+    var searchTerm = Console.ReadLine()?.Trim();
+
+    var query = db.Books.AsNoTracking();
+    if (!string.IsNullOrWhiteSpace(searchTerm))
+    {
+        query = query.Where(book =>
+            book.Title.Contains(searchTerm) || book.Isbn13.Contains(searchTerm));
+    }
+
+    var books = await query.OrderBy(book => book.Title).ToListAsync();
     if (books.Count == 0)
     {
-        Console.WriteLine("No books are available in the catalog.");
+        Console.WriteLine(string.IsNullOrWhiteSpace(searchTerm)
+            ? "No books are available in the catalog."
+            : "No books match that title or ISBN.");
         return null;
     }
 
-    Console.WriteLine("Catalog:");
+    Console.WriteLine(string.IsNullOrWhiteSpace(searchTerm) ? "Catalog:" : "Matching books:");
     for (var index = 0; index < books.Count; index++)
         Console.WriteLine($"{index + 1}. {books[index].Title} ({books[index].Isbn13})");
 
