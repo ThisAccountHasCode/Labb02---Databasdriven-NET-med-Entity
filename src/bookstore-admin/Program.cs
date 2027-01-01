@@ -20,6 +20,7 @@ while (true)
     Console.WriteLine("4. View inventory for one store");
     Console.WriteLine("5. View one book across all stores");
     Console.WriteLine("6. View low-stock books for a store");
+    Console.WriteLine("7. View out-of-stock books for a store");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -37,6 +38,9 @@ while (true)
         case "6":
             await ListLowStockBooksAsync(db);
             break;
+        case "7":
+            await ListOutOfStockBooksAsync(db);
+            break;
         case "2":
             await AddStockAsync(db);
             break;
@@ -46,7 +50,7 @@ while (true)
         case "0":
             return;
         default:
-            Console.WriteLine("Choose 1, 2, 3, 4, 5, 6, or 0.");
+            Console.WriteLine("Choose 1, 2, 3, 4, 5, 6, 7, or 0.");
             break;
     }
 }
@@ -181,6 +185,38 @@ static async Task ListLowStockBooksAsync(BookstoreContext db)
         var quantity = stockByBook.GetValueOrDefault(book.Isbn13);
         Console.WriteLine($"  {FormatBookStock(book, quantity)}");
     }
+}
+
+static async Task ListOutOfStockBooksAsync(BookstoreContext db)
+{
+    var store = await ChooseStoreAsync(db);
+    if (store is null)
+        return;
+
+    var books = await db.Books
+        .AsNoTracking()
+        .OrderBy(book => book.Title)
+        .ToListAsync();
+
+    var stockedIsbns = await db.Inventory
+        .AsNoTracking()
+        .Where(item => item.StoreId == store.Id && item.Quantity > 0)
+        .Select(item => item.Isbn13)
+        .ToHashSetAsync();
+
+    var outOfStockBooks = books
+        .Where(book => !stockedIsbns.Contains(book.Isbn13))
+        .ToList();
+
+    if (outOfStockBooks.Count == 0)
+    {
+        Console.WriteLine($"No books are out of stock at {store.Name}.");
+        return;
+    }
+
+    Console.WriteLine($"\nBooks out of stock at {store.Name}:");
+    foreach (var book in outOfStockBooks)
+        Console.WriteLine($"  {book.Title} ({book.Isbn13})");
 }
 
 static async Task AddStockAsync(BookstoreContext db)
