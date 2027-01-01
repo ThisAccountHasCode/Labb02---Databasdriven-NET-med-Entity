@@ -214,7 +214,7 @@ static async Task ListOutOfStockBooksAsync(BookstoreContext db)
         return;
     }
 
-    Console.WriteLine($"\nBooks out of stock at {store.Name}:");
+    Console.WriteLine($"\n{outOfStockBooks.Count} titles out of stock at {store.Name}:");
     foreach (var book in outOfStockBooks)
         Console.WriteLine($"  {book.Title} ({book.Isbn13})");
 }
