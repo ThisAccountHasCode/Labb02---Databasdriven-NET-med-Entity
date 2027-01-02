@@ -14,11 +14,7 @@ A small C# console app for the Labb 2 bookstore assignment. It uses Entity Frame
 - SQL Server LocalDB
 - SQL Server Management Studio (SSMS), or another SQL tool, to set up the database
 
-After cloning the parent `CSharp-ITHS` repository, enter this project folder before running the commands below:
-
-```powershell
-cd "Labb02 - Databasdriven NET med Entity"
-```
+Clone this repository and run the commands below from its root directory.
 
 ## Set up the database
 
